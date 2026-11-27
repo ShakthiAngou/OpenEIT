@@ -1,5 +1,13 @@
-# compiled source # 
+# Compiled Python files
 *.pyc
+__pycache__/
+
+# macOS files
 .DS_Store
 .DS_Store?
+
+# Python virtual environment
 .venv/
+
+# Real Spectra measurements (local only)
+/tests/data/real/
