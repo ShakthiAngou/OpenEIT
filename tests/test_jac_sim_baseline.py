@@ -1,14 +1,17 @@
 # Author: Shakthi Angou
 #
-# Legacy JAC reconstruction baseline
+# Legacy JAC Reconstruction Baseline - Simulated Data
 #
 # Purpose:
 # Establish a reproducible reference using OpenEIT's legacy JAC
 # implementation and bundled simulated EIT measurements.
 #
+# Input:
+# - simdata.txt: raw simulate voltage measurements in a 32-electrode setup
+
 # Outputs:
-# - jac_legacy.npy: Numerical reconstruction values
-# - jac_legacy.png: Visual reconstruction
+# - jac_sim_legacy.npy: Numerical reconstruction values
+# - jac_sim_legacy.png: Visual reconstruction
 
 # 1. File Paths and Configuration
 from pathlib import Path
@@ -37,7 +40,7 @@ jac.eit_reconstruction(frames[0])
 image = jac.eit_reconstruction(frames[2])
 
 # 5. Save Numerical Results
-np.save(OUTPUT_DIR / "jac_legacy.npy", image)
+np.save(OUTPUT_DIR / "jac_sim_legacy.npy", image)
 
 # 6. Generate and Save Visualization
 plt.tripcolor(
@@ -49,7 +52,8 @@ plt.tripcolor(
 )
 plt.axis("equal")
 plt.colorbar(label="Estimated conductivity change")
-plt.savefig(OUTPUT_DIR / "jac_legacy.png", dpi=150)
+plt.title("Legacy JAC Reconstruction - Simulated Data (Frame 2 vs. Frame 0)", pad=20)
+plt.savefig(OUTPUT_DIR / "jac_sim_legacy.png", dpi=150)
 plt.close()
 
-print("Legacy JAC baseline saved successfully.")
+print("Legacy simulated JAC baseline saved successfully.")

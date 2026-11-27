@@ -1,13 +1,16 @@
-# compiled source
+# Compiled Python files
 *.pyc
+__pycache__/
+
+# macOS files
 .DS_Store
 .DS_Store?
 
 # Python virtual environment
 .venv/
 
-# recordings and raw captures saved by the dashboard
+# Recordings and raw captures saved by the dashboard
 data/
 
-# real Spectra measurements used for local testing
+# Real Spectra measurements (local only)
 /tests/data/real/
