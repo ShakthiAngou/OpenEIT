@@ -7,7 +7,7 @@
 # implementation and bundled simulated EIT measurements.
 #
 # Input:
-# - simdata.txt: raw simulate voltage measurements in a 32-electrode setup
+# - simdata.txt: raw simulated voltage measurements in a 32-electrode setup
 
 # Outputs:
 # - jac_sim_legacy.npy: Numerical reconstruction values

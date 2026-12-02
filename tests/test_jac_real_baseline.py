@@ -6,7 +6,7 @@
 # real 16-electrode Spectra measurements and Frame 0 as reference.
 #
 # Input:
-# - data/real/rawdata_20261126_105948.txt: raw simulate voltage measurements in a 32-electrode setup
+# - data/real/rawdata_20261126_105948.txt: raw Spectra voltage measurements from a 16-electrode setup
 #
 # Outputs:
 # - jac_real_legacy.npy: Numerical reconstruction values
