@@ -1,3 +1,4 @@
+
 # Author: Shakthi Angou
 #
 # Legacy vs. Current JAC Reconstruction Validation
@@ -5,6 +6,7 @@
 # Purpose:
 # Compare reconstructed conductivity changes on a common spatial grid,
 # accounting for different mesh node counts and locations.
+# Validate numerical consistency using regression thresholds.
 #
 # Outputs:
 # - jac_comparison_metrics.csv
@@ -24,6 +26,10 @@ from OpenEIT.reconstruction.jac import JacReconstruction as CurrentJAC
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT_DIR = ROOT / "tests/comparison_outputs"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
+# Provisional regression tolerances based on validated migration results.
+MIN_CORRELATION = 0.99
+MAX_NRMSE = 0.10
 
 
 def load_frames(path, prefix=None):
@@ -86,6 +92,28 @@ def calculate_metrics(legacy, current):
     }
 
 
+def validate_metrics(name, frame_index, metrics):
+    """Enforce per-frame numerical regression thresholds."""
+    correlation = metrics["correlation"]
+    nrmse = metrics["nrmse"]
+
+    assert np.isfinite(correlation), (
+        f"{name} Frame {frame_index}: correlation is not finite"
+    )
+    assert np.isfinite(nrmse), (
+        f"{name} Frame {frame_index}: NRMSE is not finite"
+    )
+
+    assert correlation >= MIN_CORRELATION, (
+        f"{name} Frame {frame_index}: "
+        f"correlation {correlation:.4f} below {MIN_CORRELATION:.4f}"
+    )
+    assert nrmse <= MAX_NRMSE, (
+        f"{name} Frame {frame_index}: "
+        f"NRMSE {nrmse:.2%} exceeds {MAX_NRMSE:.2%}"
+    )
+
+
 def save_comparison(legacy, current, grid, title, filename):
     """Create matched spatial images on one symmetric color scale."""
     valid = np.isfinite(legacy) & np.isfinite(current)
@@ -139,6 +167,7 @@ def compare_dataset(name, n_el, frames, target_indices, results):
         current = interpolate(current_jac, current_images[i], grid_x, grid_y)
         legacy[~inside_circle] = np.nan
         current[~inside_circle] = np.nan
+
         metrics = calculate_metrics(legacy, current)
         results.append({"dataset": name, "frame": frame_index, **metrics})
 
@@ -148,6 +177,9 @@ def compare_dataset(name, n_el, frames, target_indices, results):
             f"RMSE={metrics['rmse']:.6f}, "
             f"NRMSE={metrics['nrmse']:.2%}"
         )
+
+        # Fail immediately if this frame violates regression thresholds.
+        validate_metrics(name, frame_index, metrics)
 
         if i == (len(target_indices) - 1) // 2:
             save_comparison(
@@ -187,7 +219,7 @@ def main():
         writer.writeheader()
         writer.writerows(results)
 
-    print("\nJAC comparison completed successfully.")
+    print("\nJAC comparison regression checks passed.")
 
 
 if __name__ == "__main__":

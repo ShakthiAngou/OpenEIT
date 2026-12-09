@@ -6,3 +6,4 @@ scipy>=1.14.1
 dash>=3.0
 plotly>=6.0
 future>=1.0
+pyeit==1.2.4
