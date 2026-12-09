@@ -49,6 +49,7 @@ class JacReconstruction:
 
     def update_reference(self, data):
         self.baseline_flag = 1
+        self.img = []
 
     def eit_reconstruction(self, data):
         frame = np.asarray(data)

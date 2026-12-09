@@ -49,7 +49,7 @@ class ReconstructionWorker(threading.Thread):
         self._output_queue  = output_queue
         self._running       = True
         self._algorithm     = algorithm
-        self._baseline      = 1 
+        self._baseline      = 1
 
         if self._algorithm == 'bp':
             self._reconstruction = BpReconstruction(n_el)
@@ -62,16 +62,21 @@ class ReconstructionWorker(threading.Thread):
         self._baseline = 1
 
     def reset_baseline(self):
-        self._reconstruction.reset_reference()
+        self.baseline()
 
     def get_plot_params(self):
         mesh_obj = self._reconstruction.mesh_obj
-        pts = mesh_obj['node']
-        tri = mesh_obj['element']
-        x = pts[:, 0]
-        y = pts[:, 1]
-        el_pos = self._reconstruction.el_pos
-        return x,y,tri,el_pos
+
+        if isinstance(mesh_obj, dict):
+            pts = mesh_obj["node"]
+            tri = mesh_obj["element"]
+            el_pos = self._reconstruction.el_pos
+        else:
+            pts = mesh_obj.node
+            tri = mesh_obj.element
+            el_pos = mesh_obj.el_pos
+
+        return pts[:, 0], pts[:, 1], tri, el_pos
 
     def get_greit_params(self):
         return self._reconstruction.gx,self._reconstruction.gy,self._reconstruction.ds
@@ -122,5 +127,6 @@ class ReconstructionWorker(threading.Thread):
                 # skip this frame instead of killing the worker thread.
                 logger.warning('reconstruction error (frame of %d values skipped): %s', len(data), err)
             else:
-                self._output_queue.put(img)
+                if img is not None and len(img) > 0:
+                    self._output_queue.put(img)
 
